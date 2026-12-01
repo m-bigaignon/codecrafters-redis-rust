@@ -11,7 +11,8 @@ fn main() -> io::Result<()> {
     for stream in listener.incoming() {
         match stream {
             Ok(mut stream) => {
-                stream.write_all(b"+PONG\r\n").unwrap();
+                let response = "+PONG\r\n";
+                stream.write_all(response.as_bytes()).unwrap();
             }
             Err(e) => {
                 println!("Error: {}", e)
