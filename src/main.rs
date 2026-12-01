@@ -1,12 +1,23 @@
 use std::{
-    io::{self, prelude::*},
-    net::TcpListener,
+    io::{self, BufReader, LineWriter, prelude::*},
+    net::{TcpListener, TcpStream},
     str::from_utf8,
 };
 
 const MESSAGE_SIZE: usize = 512;
 
-pub fn handle_command() {}
+struct Codec {
+    reader: BufReader<TcpStream>,
+    writer: LineWriter<TcpStream>,
+}
+
+impl Codec {
+    pub fn new(stream: TcpStream) -> io::Result<Self> {
+        let reader = BufReader::new(stream.try_clone()?);
+        let writer = LineWriter::new(stream);
+        Ok(Self { reader, writer })
+    }
+}
 
 fn main() -> io::Result<()> {
     println!("Logs from your program will appear here!");
@@ -19,7 +30,6 @@ fn main() -> io::Result<()> {
                 let bytes_read = stream.read(&mut buffer)?;
                 let message = from_utf8(&buffer).expect("Valid utf8");
                 println!("Buffer Received: {message}");
-                // let buf_reader = BufReader::new(&stream);
                 // buf_reader
                 //     .lines()
                 //     .map(|result| result.unwrap())
