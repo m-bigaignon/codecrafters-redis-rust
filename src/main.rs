@@ -16,7 +16,7 @@ fn main() -> io::Result<()> {
                 let mut read_bytes = [0u8; MESSAGE_SIZE];
                 stream.read_exact(&mut read_bytes)?;
                 let message = from_utf8(&read_bytes).expect("Valid utf8");
-                println!("{message}");
+                println!("Buffer Received: {message}");
                 // let buf_reader = BufReader::new(&stream);
                 // buf_reader
                 //     .lines()
