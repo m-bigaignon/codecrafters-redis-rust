@@ -22,11 +22,13 @@ impl Codec {
 }
 
 fn handle_connection(mut codec: Codec) {
-    let mut buffer = [0u8; MESSAGE_SIZE];
-    let _ = codec.reader.read(&mut buffer).unwrap();
-    let message = from_utf8(&buffer).expect("Valid utf8");
-    println!("Received: {message}");
-    codec.writer.write_all("+PONG\r\n".as_bytes()).unwrap();
+    loop {
+        let mut buffer = [0u8; MESSAGE_SIZE];
+        let _ = codec.reader.read(&mut buffer).unwrap();
+        let message = from_utf8(&buffer).expect("Valid utf8");
+        println!("Received: {message}");
+        codec.writer.write_all("+PONG\r\n".as_bytes()).unwrap();
+    }
 }
 
 fn main() -> io::Result<()> {
