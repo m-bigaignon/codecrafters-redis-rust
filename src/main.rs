@@ -1,22 +1,24 @@
 #![allow(unused_imports)]
-use std::net::TcpListener;
+use std::{
+    io::{self, BufReader, prelude::*},
+    net::{TcpListener, TcpStream},
+};
 
-fn main() {
-    // You can use print statements as follows for debugging, they'll be visible when running tests.
+fn main() -> io::Result<()> {
     println!("Logs from your program will appear here!");
+    let listener = TcpListener::bind("127.0.0.1:6379").unwrap();
 
-    // Uncomment the code below to pass the first stage
-    //
-    // let listener = TcpListener::bind("127.0.0.1:6379").unwrap();
-    //
-    // for stream in listener.incoming() {
-    //     match stream {
-    //         Ok(_stream) => {
-    //             println!("accepted new connection");
-    //         }
-    //         Err(e) => {
-    //             println!("error: {}", e);
-    //         }
-    //     }
-    // }
+    for stream in listener.incoming() {
+        let mut stream = stream.unwrap();
+        let buf_reader = BufReader::new(&stream);
+        buf_reader
+            .lines()
+            .map(|result| result.unwrap())
+            .take_while(|line| !line.is_empty())
+            .for_each(|line| println!("{line}"));
+
+        let response = "+PONG\r\n";
+        stream.write_all(response.as_bytes()).unwrap();
+    }
+    Ok(())
 }
