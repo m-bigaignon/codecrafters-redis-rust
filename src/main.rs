@@ -4,7 +4,9 @@ use std::{
     str::from_utf8,
 };
 
-const MESSAGE_SIZE: usize = 5;
+const MESSAGE_SIZE: usize = 512;
+
+pub fn handle_command() {}
 
 fn main() -> io::Result<()> {
     println!("Logs from your program will appear here!");
@@ -13,9 +15,9 @@ fn main() -> io::Result<()> {
     for stream in listener.incoming() {
         match stream {
             Ok(mut stream) => {
-                let mut read_bytes = [0u8; MESSAGE_SIZE];
-                stream.read_exact(&mut read_bytes)?;
-                let message = from_utf8(&read_bytes).expect("Valid utf8");
+                let mut buffer = [0u8; MESSAGE_SIZE];
+                let bytes_read = stream.read(&mut buffer)?;
+                let message = from_utf8(&buffer).expect("Valid utf8");
                 println!("Buffer Received: {message}");
                 // let buf_reader = BufReader::new(&stream);
                 // buf_reader
