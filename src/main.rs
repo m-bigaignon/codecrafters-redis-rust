@@ -26,17 +26,19 @@ fn main() -> io::Result<()> {
     for stream in listener.incoming() {
         match stream {
             Ok(mut stream) => {
-                let mut buffer = [0u8; MESSAGE_SIZE];
-                let bytes_read = stream.read(&mut buffer)?;
-                let message = from_utf8(&buffer).expect("Valid utf8");
-                println!("Buffer Received: {message}");
-                // buf_reader
-                //     .lines()
-                //     .map(|result| result.unwrap())
-                //     .take_while(|line| !line.is_empty())
-                //     .for_each(|line| println!("{line}"));
-                let response = "+PONG\r\n";
-                stream.write_all(response.as_bytes()).unwrap();
+                loop {
+                    let mut buffer = [0u8; MESSAGE_SIZE];
+                    let bytes_read = stream.read(&mut buffer)?;
+                    let message = from_utf8(&buffer).expect("Valid utf8");
+                    println!("Buffer Received: {message}");
+                    // buf_reader
+                    //     .lines()
+                    //     .map(|result| result.unwrap())
+                    //     .take_while(|line| !line.is_empty())
+                    //     .for_each(|line| println!("{line}"));
+                    let response = "+PONG\r\n";
+                    stream.write_all(response.as_bytes()).unwrap();
+                }
             }
             Err(e) => {
                 println!("Error: {}", e)
