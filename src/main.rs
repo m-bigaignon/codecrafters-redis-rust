@@ -4,6 +4,8 @@ use std::{
     str::from_utf8,
 };
 
+use threadpool::ThreadPool;
+
 const MESSAGE_SIZE: usize = 512;
 
 struct Codec {
@@ -19,26 +21,24 @@ impl Codec {
     }
 }
 
+fn handle_connection(mut codec: Codec) {
+    let mut buffer = [0u8; MESSAGE_SIZE];
+    let _ = codec.reader.read(&mut buffer).unwrap();
+    let message = from_utf8(&buffer).expect("Valid utf8");
+    println!("Received: {message}");
+    codec.writer.write_all("+PONG\r\n".as_bytes()).unwrap();
+}
+
 fn main() -> io::Result<()> {
     println!("Logs from your program will appear here!");
     let listener = TcpListener::bind("127.0.0.1:6379").unwrap();
 
+    let pool = ThreadPool::new(4);
     for stream in listener.incoming() {
         match stream {
-            Ok(mut stream) => {
-                loop {
-                    let mut buffer = [0u8; MESSAGE_SIZE];
-                    let bytes_read = stream.read(&mut buffer)?;
-                    let message = from_utf8(&buffer).expect("Valid utf8");
-                    println!("Buffer Received: {message}");
-                    // buf_reader
-                    //     .lines()
-                    //     .map(|result| result.unwrap())
-                    //     .take_while(|line| !line.is_empty())
-                    //     .for_each(|line| println!("{line}"));
-                    let response = "+PONG\r\n";
-                    stream.write_all(response.as_bytes()).unwrap();
-                }
+            Ok(stream) => {
+                let codec = Codec::new(stream).unwrap();
+                pool.execute(|| handle_connection(codec));
             }
             Err(e) => {
                 println!("Error: {}", e)
